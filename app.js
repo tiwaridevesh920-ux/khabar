@@ -864,18 +864,56 @@
 
   function rebuildArticleCatalog() {
     const hasCustomLead = state.customStories.some((s) => s.isLead);
-    const liveOrBase = state.liveArticles.length
+    const hasLive = state.liveArticles.length > 0;
+
+    let livePrepared = state.liveArticles.map((a) => ({ ...a, isLead: false, isSubLead: false }));
+    if (hasLive) {
+      if (!hasCustomLead) {
+        const leadIdx = livePrepared.findIndex((a) => a.image && a.image.startsWith("http") && a.section === "politics");
+        const pickLead = leadIdx >= 0 ? leadIdx : livePrepared.findIndex((a) => a.image && a.image.startsWith("http"));
+        if (pickLead >= 0) livePrepared[pickLead].isLead = true;
+      }
+      let subCount = 0;
+      for (let i = 0; i < livePrepared.length && subCount < 2; i++) {
+        if (!livePrepared[i].isLead && livePrepared[i].image && livePrepared[i].image.startsWith("http") && (livePrepared[i].section === "world" || livePrepared[i].section === "sports" || livePrepared[i].section === "tech")) {
+          livePrepared[i].isSubLead = true;
+          subCount++;
+        }
+      }
+    }
+
+    const useLiveLead = hasCustomLead || livePrepared.some((a) => a.isLead);
+    const useLiveSubs = livePrepared.filter((a) => a.isSubLead).length >= 2;
+
+    const liveOrBase = hasLive
       ? [
-          ...state.liveArticles,
+          ...livePrepared,
           ...BASE_ARTICLES.filter((a) => a.isLead || a.isSubLead || a.section === "states" || a.section === "opinion")
         ]
       : BASE_ARTICLES;
 
-    const normalizedBase = liveOrBase.map((a) => (hasCustomLead && a.isLead ? { ...a, isLead: false } : a));
+    const normalizedBase = liveOrBase.map((a) => ({
+      ...a,
+      isLead: useLiveLead && !a.isCustom && a.id === "lead-1" ? false : a.isLead,
+      isSubLead: useLiveSubs && !a.isCustom && (a.id === "sub-1" || a.id === "sub-2") ? false : a.isSubLead
+    }));
     DATA.articles = [...state.customStories, ...normalizedBase];
 
     articleMap.clear();
     DATA.articles.forEach((a) => articleMap.set(a.id, a));
+
+    const liveVisuals = DATA.articles
+      .filter((a) => a.image && a.image.startsWith("http"))
+      .slice(0, 4)
+      .map((a) => ({
+        articleId: a.id,
+        tag: a.kicker,
+        image: a.image,
+        title: a.title
+      }));
+    if (liveVisuals.length >= 4) {
+      DATA.visualStories = liveVisuals;
+    }
 
     const customBreaking = state.customStories.filter((s) => s.isBreaking).map((s) => s.id);
     const liveTopIds = state.liveArticles.filter((a) => a.isTopHeading).slice(0, 5).map((a) => a.id);
