@@ -11,7 +11,8 @@
     saved: "khabar_saved_ids",
     pollVote: "khabar_poll_vote",
     fontSize: "khabar_reader_font",
-    theme: "khabar_theme"
+    theme: "khabar_theme",
+    customStories: "khabar_custom_stories"
   };
 
   let state = {
@@ -24,10 +25,13 @@
     tickerPaused: false,
     weatherIndex: 0,
     savedIds: JSON.parse(localStorage.getItem(STORAGE_KEYS.saved) || "[]"),
+    customStories: JSON.parse(localStorage.getItem(STORAGE_KEYS.customStories) || "[]"),
+    liveArticles: [],
     pollVote: localStorage.getItem(STORAGE_KEYS.pollVote) || null,
     readerFontSize: Number(localStorage.getItem(STORAGE_KEYS.fontSize) || 16),
     currentArticleId: null,
-    activeChannel: "national"
+    activeChannel: "national",
+    cmsUploadedDataUrl: ""
   };
 
   // DOM helpers
@@ -705,6 +709,7 @@
       const articleTrigger = e.target.closest("[data-open-article]");
       if (articleTrigger) {
         $("savedDrawer").hidden = true;
+        closeCmsModal();
         openArticleModal(articleTrigger.dataset.openArticle);
         return;
       }
@@ -840,8 +845,267 @@
       if (e.key === "Escape") {
         closeArticleModal();
         closeLiveTvModal();
+        closeCmsModal();
         $("savedDrawer").hidden = true;
       }
+    });
+
+    bindCmsEvents();
+  }
+
+  /* ---------- NEWSROOM STUDIO / CUSTOM CMS ---------- */
+  function saveCustomStories() {
+    try {
+      localStorage.setItem(STORAGE_KEYS.customStories, JSON.stringify(state.customStories));
+    } catch (_err) {
+      showToast("Storage full — try a smaller image or an image URL.");
+    }
+  }
+
+  function rebuildArticleCatalog() {
+    const hasCustomLead = state.customStories.some((s) => s.isLead);
+    const liveOrBase = state.liveArticles.length
+      ? [
+          ...state.liveArticles,
+          ...BASE_ARTICLES.filter((a) => a.isLead || a.isSubLead || a.section === "states" || a.section === "opinion")
+        ]
+      : BASE_ARTICLES;
+
+    const normalizedBase = liveOrBase.map((a) => (hasCustomLead && a.isLead ? { ...a, isLead: false } : a));
+    DATA.articles = [...state.customStories, ...normalizedBase];
+
+    articleMap.clear();
+    DATA.articles.forEach((a) => articleMap.set(a.id, a));
+
+    const customBreaking = state.customStories.filter((s) => s.isBreaking).map((s) => s.id);
+    const liveTopIds = state.liveArticles.filter((a) => a.isTopHeading).slice(0, 5).map((a) => a.id);
+    const fallbackBreaking = liveTopIds.length ? [...liveTopIds, ...BASE_BREAKING_IDS.slice(0, 2)] : BASE_BREAKING_IDS;
+    DATA.breakingIds = [...new Set([...customBreaking, ...fallbackBreaking])];
+  }
+
+  function renderCmsList() {
+    const dict = DATA.ui[state.lang];
+    $("cmsCustomCount").textContent = state.customStories.length;
+    if (!state.customStories.length) {
+      $("cmsCustomList").innerHTML = `<p style="color:var(--text-muted);font-size:13px;">${escapeHtml(dict.cmsEmptyList)}</p>`;
+      return;
+    }
+
+    $("cmsCustomList").innerHTML = state.customStories
+      .map((s) => {
+        const badges = [
+          s.section.toUpperCase(),
+          s.isLead ? "LEAD" : "",
+          s.isTopHeading ? "TOP" : "",
+          s.isMostRead ? "TRENDING" : "",
+          s.isBreaking ? "BREAKING" : ""
+        ].filter(Boolean);
+        return `
+          <div class="cms-custom-item">
+            <div class="cms-badges-row">
+              ${badges.map((b) => `<span class="cms-mini-badge">${escapeHtml(b)}</span>`).join("")}
+            </div>
+            <h4>${escapeHtml(t(s.title))}</h4>
+            <div class="cms-item-actions">
+              <button type="button" data-open-article="${s.id}">View</button>
+              <button type="button" data-cms-edit="${s.id}">Edit</button>
+              <button type="button" data-cms-delete="${s.id}">Delete</button>
+            </div>
+          </div>`;
+      })
+      .join("");
+  }
+
+  function resetCmsForm() {
+    $("cmsForm").reset();
+    $("cmsEditId").value = "";
+    state.cmsUploadedDataUrl = "";
+    $("cmsImagePreview").src = "assets/tech-bengaluru.jpg";
+    $("cmsIsTopHeading").checked = true;
+    $("cmsIsMostRead").checked = true;
+    $("cmsIsBreaking").checked = false;
+    $("cmsIsLead").checked = false;
+    $("cmsSubmitBtn").textContent = DATA.ui[state.lang].cmsPublishSubmit;
+  }
+
+  function openCmsModal() {
+    renderCmsList();
+    $("cmsModal").hidden = false;
+    $("cmsModal").setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeCmsModal() {
+    $("cmsModal").hidden = true;
+    $("cmsModal").setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
+  }
+
+  function compressImageFile(file, callback) {
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        const maxW = 960;
+        const scale = img.width > maxW ? maxW / img.width : 1;
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        callback(canvas.toDataURL("image/jpeg", 0.82));
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function bindCmsEvents() {
+    $("openCmsBtn").addEventListener("click", openCmsModal);
+    $("closeCmsModal").addEventListener("click", closeCmsModal);
+    $("cmsModal").addEventListener("click", (e) => {
+      if (e.target === $("cmsModal")) closeCmsModal();
+    });
+
+    $("cmsResetBtn").addEventListener("click", resetCmsForm);
+
+    $("cmsImageUrl").addEventListener("input", (e) => {
+      const val = e.target.value.trim();
+      if (val) {
+        state.cmsUploadedDataUrl = "";
+        $("cmsImagePreview").src = val;
+      }
+    });
+
+    $("cmsImageFile").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      compressImageFile(file, (dataUrl) => {
+        state.cmsUploadedDataUrl = dataUrl;
+        $("cmsImageUrl").value = "";
+        $("cmsImagePreview").src = dataUrl;
+      });
+    });
+
+    document.querySelectorAll(".cms-preset-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.cmsUploadedDataUrl = "";
+        $("cmsImageUrl").value = btn.dataset.preset;
+        $("cmsImagePreview").src = btn.dataset.preset;
+      });
+    });
+
+    $("cmsForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const editId = $("cmsEditId").value.trim();
+      const title = $("cmsTitle").value.trim();
+      const summary = $("cmsSummary").value.trim();
+      const bodyRaw = $("cmsBody").value.trim();
+      if (!title || !summary || !bodyRaw) return;
+
+      const section = $("cmsSection").value;
+      const stateVal = $("cmsState").value;
+      const kicker = ($("cmsKicker").value.trim() || section).toUpperCase();
+      const dateline = ($("cmsDateline").value.trim() || "NEW DELHI").toUpperCase();
+      const byline = $("cmsByline").value.trim() || "By GenZ Adda Desk";
+      const imgSrc =
+        state.cmsUploadedDataUrl || $("cmsImageUrl").value.trim() || SECTION_IMAGES[section] || "assets/tech-bengaluru.jpg";
+      const paragraphs = bodyRaw
+        .split(/\n+/)
+        .map((p) => p.trim())
+        .filter(Boolean);
+
+      const isLead = $("cmsIsLead").checked;
+      if (isLead) {
+        state.customStories = state.customStories.map((s) => ({ ...s, isLead: false }));
+      }
+
+      const storyObj = {
+        id: editId || `custom-${Date.now()}`,
+        isCustom: true,
+        section,
+        state: stateVal,
+        isLead,
+        isTopHeading: $("cmsIsTopHeading").checked,
+        isMostRead: $("cmsIsMostRead").checked,
+        isBreaking: $("cmsIsBreaking").checked,
+        badge: { en: kicker, hi: kicker },
+        kicker: { en: kicker, hi: kicker },
+        time: { en: "Just now", hi: "अभी" },
+        image: imgSrc,
+        caption: { en: `${dateline} • GenZ Adda Studio`, hi: `${dateline} • जेन-ज़ी अड्डा स्टूडियो` },
+        byline,
+        dateline,
+        title: { en: title, hi: title },
+        summary: { en: summary, hi: summary },
+        body: { en: paragraphs, hi: paragraphs }
+      };
+
+      if (editId) {
+        state.customStories = state.customStories.map((s) => (s.id === editId ? storyObj : s));
+        showToast(DATA.ui[state.lang].cmsUpdatedToast);
+      } else {
+        state.customStories.unshift(storyObj);
+        showToast(DATA.ui[state.lang].cmsPublishedToast);
+      }
+
+      saveCustomStories();
+      rebuildArticleCatalog();
+      renderAll();
+      renderCmsList();
+      resetCmsForm();
+    });
+
+    $("cmsCustomList").addEventListener("click", (e) => {
+      const editBtn = e.target.closest("[data-cms-edit]");
+      if (editBtn) {
+        const story = state.customStories.find((s) => s.id === editBtn.dataset.cmsEdit);
+        if (!story) return;
+        $("cmsEditId").value = story.id;
+        $("cmsTitle").value = t(story.title);
+        $("cmsSummary").value = t(story.summary);
+        $("cmsSection").value = story.section;
+        $("cmsState").value = story.state || "all";
+        $("cmsKicker").value = t(story.kicker);
+        $("cmsDateline").value = story.dateline || "";
+        $("cmsByline").value = story.byline || "";
+        $("cmsBody").value = (t(story.body) || []).join("\n\n");
+        $("cmsIsTopHeading").checked = Boolean(story.isTopHeading);
+        $("cmsIsMostRead").checked = Boolean(story.isMostRead);
+        $("cmsIsBreaking").checked = Boolean(story.isBreaking);
+        $("cmsIsLead").checked = Boolean(story.isLead);
+        if (story.image && story.image.startsWith("data:")) {
+          state.cmsUploadedDataUrl = story.image;
+          $("cmsImageUrl").value = "";
+        } else {
+          state.cmsUploadedDataUrl = "";
+          $("cmsImageUrl").value = story.image || "";
+        }
+        $("cmsImagePreview").src = story.image || "assets/tech-bengaluru.jpg";
+        $("cmsSubmitBtn").textContent = DATA.ui[state.lang].cmsUpdateSubmit;
+        return;
+      }
+
+      const delBtn = e.target.closest("[data-cms-delete]");
+      if (delBtn) {
+        const id = delBtn.dataset.cmsDelete;
+        state.customStories = state.customStories.filter((s) => s.id !== id);
+        saveCustomStories();
+        rebuildArticleCatalog();
+        renderAll();
+        renderCmsList();
+        showToast(DATA.ui[state.lang].cmsDeletedToast);
+      }
+    });
+
+    $("cmsExportBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state.customStories, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "genz-adda-stories.json";
+      a.click();
+      URL.revokeObjectURL(url);
     });
   }
 
@@ -908,19 +1172,11 @@
       const payload = await res.json();
       if (!payload || !Array.isArray(payload.items) || !payload.items.length) return;
 
-      const liveArticles = normalizeLiveItems(payload.items);
+      state.liveArticles = normalizeLiveItems(payload.items);
+      rebuildArticleCatalog();
 
-      // Keep curated Lead + SubLeads + States + Opinion, prepend live wire items per section
-      const curatedKeep = BASE_ARTICLES.filter(
-        (a) => a.isLead || a.isSubLead || a.section === "states" || a.section === "opinion"
-      );
-      DATA.articles = [...liveArticles, ...curatedKeep];
-      articleMap.clear();
-      DATA.articles.forEach((a) => articleMap.set(a.id, a));
-
-      const topLiveIds = liveArticles.filter((a) => a.isTopHeading).slice(0, 6).map((a) => a.id);
-      if (topLiveIds.length) {
-        DATA.breakingIds = [...topLiveIds, ...BASE_BREAKING_IDS.slice(0, 2)];
+      const topLiveIds = state.liveArticles.filter((a) => a.isTopHeading).slice(0, 6).map((a) => a.id);
+      if (topLiveIds.length && !state.customStories.some((s) => s.isBreaking)) {
         state.tickerIndex = 0;
       }
 
@@ -941,6 +1197,7 @@
 
   /* ---------- INIT ---------- */
   applyTheme();
+  rebuildArticleCatalog();
   updateClock();
   setInterval(updateClock, 15000);
   setInterval(rotateWeather, 5500);

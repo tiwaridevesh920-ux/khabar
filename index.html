@@ -32,6 +32,10 @@
           <button type="button" class="edition-btn active" data-lang="en">English</button>
           <button type="button" class="edition-btn" data-lang="hi">हिन्दी</button>
         </div>
+        <button type="button" class="utility-link-btn cms-launch-btn" id="openCmsBtn">
+          <span aria-hidden="true">＋</span>
+          <span data-i18n="publishNewsBtn">Publish News</span>
+        </button>
         <button type="button" class="utility-link-btn" id="themeToggleBtn" title="Toggle Dark Mode">☾ Dark</button>
         <button type="button" class="utility-link-btn" id="openSavedBtn">
           <span class="bookmark-icon" aria-hidden="true">★</span>
@@ -465,6 +469,123 @@
         <button type="button" class="modal-close-btn" id="closeSavedDrawer" aria-label="Close saved drawer">×</button>
       </div>
       <div class="drawer-body" id="savedDrawerList"></div>
+    </div>
+  </div>
+
+  <!-- NEWSROOM STUDIO / PUBLISH NEWS & BLOG CMS MODAL -->
+  <div class="modal-backdrop" id="cmsModal" hidden aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="cms-modal-sheet">
+      <div class="article-modal-topbar">
+        <span class="modal-kicker" data-i18n="cmsModalTitle">GENZ ADDA STUDIO • PUBLISH NEWS &amp; BLOG</span>
+        <div class="modal-tools">
+          <button type="button" id="cmsExportBtn" data-i18n="cmsExportLabel">Export JSON</button>
+          <button type="button" class="modal-close-btn" id="closeCmsModal" aria-label="Close studio">×</button>
+        </div>
+      </div>
+
+      <div class="cms-grid">
+        <form class="cms-form" id="cmsForm">
+          <input type="hidden" id="cmsEditId" value="" />
+
+          <div class="cms-field">
+            <label for="cmsTitle" data-i18n="cmsTitleLabel">Headline / Title *</label>
+            <input type="text" id="cmsTitle" required placeholder="e.g. India Launches Next-Gen AI Grid Across 12 Universities" />
+          </div>
+
+          <div class="cms-field">
+            <label for="cmsSummary" data-i18n="cmsSummaryLabel">Sub-heading / Short Summary *</label>
+            <input type="text" id="cmsSummary" required placeholder="1-2 crisp lines that appear under the headline..." />
+          </div>
+
+          <div class="cms-row-2">
+            <div class="cms-field">
+              <label for="cmsSection" data-i18n="cmsSectionLabel">Pick Section *</label>
+              <select id="cmsSection">
+                <option value="politics">Politics &amp; Nation</option>
+                <option value="world">World / Global</option>
+                <option value="states">States &amp; Cities</option>
+                <option value="sports">Sports &amp; Cricket</option>
+                <option value="business">Business &amp; Markets</option>
+                <option value="tech">Tech, AI &amp; Auto</option>
+                <option value="entertainment">Entertainment &amp; Cinema</option>
+                <option value="opinion">Opinion / Blog</option>
+              </select>
+            </div>
+            <div class="cms-field">
+              <label for="cmsState" data-i18n="cmsStateLabel">Region / State</label>
+              <select id="cmsState">
+                <option value="all">All India / Global</option>
+                <option value="delhi">Delhi NCR</option>
+                <option value="up">UP &amp; Bihar</option>
+                <option value="maharashtra">Maharashtra</option>
+                <option value="south">South India</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="cms-row-3">
+            <div class="cms-field">
+              <label for="cmsKicker" data-i18n="cmsKickerLabel">Tag / Kicker</label>
+              <input type="text" id="cmsKicker" placeholder="EXCLUSIVE / BLOG" />
+            </div>
+            <div class="cms-field">
+              <label for="cmsDateline" data-i18n="cmsDatelineLabel">City / Dateline</label>
+              <input type="text" id="cmsDateline" placeholder="NEW DELHI" />
+            </div>
+            <div class="cms-field">
+              <label for="cmsByline" data-i18n="cmsBylineLabel">Author / Desk</label>
+              <input type="text" id="cmsByline" placeholder="By Devesh Tiwari" />
+            </div>
+          </div>
+
+          <div class="cms-field">
+            <label data-i18n="cmsImageLabel">News Image (Upload File or Paste Image URL)</label>
+            <div class="cms-image-inputs">
+              <input type="file" id="cmsImageFile" accept="image/*" />
+              <input type="url" id="cmsImageUrl" placeholder="https://... or assets/tech-bengaluru.jpg" />
+            </div>
+            <div class="cms-preview-row">
+              <img id="cmsImagePreview" src="assets/tech-bengaluru.jpg" alt="Story image preview" />
+              <div class="cms-preset-btns">
+                <span class="cms-hint">Quick cover:</span>
+                <button type="button" class="cms-preset-btn" data-preset="assets/lead-parliament.svg">Parliament</button>
+                <button type="button" class="cms-preset-btn" data-preset="assets/cricket-stadium.svg">Cricket</button>
+                <button type="button" class="cms-preset-btn" data-preset="assets/markets-mumbai.svg">Markets</button>
+                <button type="button" class="cms-preset-btn" data-preset="assets/tech-bengaluru.jpg">Tech Photo</button>
+                <button type="button" class="cms-preset-btn" data-preset="assets/infra-train.jpg">Rail Photo</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="cms-field">
+            <label for="cmsBody" data-i18n="cmsBodyLabel">Full Story / Blog Content *</label>
+            <textarea id="cmsBody" rows="5" required placeholder="Write full news report or blog paragraphs here..."></textarea>
+          </div>
+
+          <div class="cms-field">
+            <label data-i18n="cmsPlacementLabel">Where should this appear?</label>
+            <div class="cms-checkboxes">
+              <label class="cms-check"><input type="checkbox" id="cmsIsTopHeading" checked /> <span data-i18n="cmsOptTop">Top Headings</span></label>
+              <label class="cms-check"><input type="checkbox" id="cmsIsMostRead" checked /> <span data-i18n="cmsOptTrending">Trending / Most Read</span></label>
+              <label class="cms-check"><input type="checkbox" id="cmsIsBreaking" /> <span data-i18n="cmsOptBreaking">Breaking Ticker</span></label>
+              <label class="cms-check"><input type="checkbox" id="cmsIsLead" /> <span data-i18n="cmsOptLead">Main Lead Story</span></label>
+            </div>
+          </div>
+
+          <div class="cms-actions">
+            <button type="submit" class="cms-submit-btn" id="cmsSubmitBtn" data-i18n="cmsPublishSubmit">Publish to Front Page</button>
+            <button type="button" class="cms-reset-btn" id="cmsResetBtn" data-i18n="cmsResetLabel">Reset</button>
+          </div>
+        </form>
+
+        <aside class="cms-manager">
+          <div class="block-header">
+            <h2 data-i18n="cmsYourStoriesTitle">YOUR PUBLISHED STORIES</h2>
+            <span class="saved-count" id="cmsCustomCount">0</span>
+          </div>
+          <div class="cms-custom-list" id="cmsCustomList"></div>
+        </aside>
+      </div>
     </div>
   </div>
 
