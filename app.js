@@ -1195,6 +1195,19 @@
     if (btn) btn.textContent = isDark ? "☀ Light" : "☾ Dark";
   }
 
+  /* ---------- IMAGE FALLBACK ---------- */
+  document.addEventListener(
+    "error",
+    (e) => {
+      const target = e.target;
+      if (target && target.tagName === "IMG" && !target.dataset.fallbackApplied) {
+        target.dataset.fallbackApplied = "1";
+        target.src = "assets/lead-parliament.svg";
+      }
+    },
+    true
+  );
+
   /* ---------- INIT ---------- */
   applyTheme();
   rebuildArticleCatalog();
