@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" role="img" aria-label="Sansad Bhavan New Delhi Winter Session Graphic">
+  <defs>
+    <linearGradient id="pSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1c2536"/>
+      <stop offset="55%" stop-color="#3c4252"/>
+      <stop offset="100%" stop-color="#9a6b4c"/>
+    </linearGradient>
+    <linearGradient id="sandstone" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#d8b58a"/>
+      <stop offset="100%" stop-color="#a87c52"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="720" fill="url(#pSky)"/>
+  <!-- Warm Horizon Glow -->
+  <ellipse cx="640" cy="480" rx="520" ry="180" fill="#f59e0b" opacity="0.18"/>
+  <!-- Parliament House / Sansad Bhavan Architectural Colonade -->
+  <g transform="translate(150, 260)">
+    <!-- Central Dome -->
+    <path d="M 380 120 Q 490 10 600 120 Z" fill="#b7885a"/>
+    <rect x="478" y="28" width="24" height="36" fill="#d8b58a"/>
+    <line x1="490" y1="28" x2="490" y2="0" stroke="#f8fafc" stroke-width="3"/>
+    <rect x="490" y="2" width="28" height="18" fill="#f97316"/>
+    <!-- Upper Drum -->
+    <rect x="360" y="118" width="260" height="42" fill="#c6986a"/>
+    <!-- Main Circular Colonnade -->
+    <rect x="70" y="160" width="840" height="165" fill="url(#sandstone)"/>
+    <rect x="70" y="152" width="840" height="14" fill="#e5c8a4"/>
+    <rect x="55" y="325" width="870" height="22" fill="#8b623c"/>
+    <!-- Pillars -->
+    <g fill="#593b23" opacity="0.72">
+      <rect x="98" y="176" width="20" height="142"/>
+      <rect x="142" y="176" width="20" height="142"/>
+      <rect x="186" y="176" width="20" height="142"/>
+      <rect x="230" y="176" width="20" height="142"/>
+      <rect x="274" y="176" width="20" height="142"/>
+      <rect x="318" y="176" width="20" height="142"/>
+      <rect x="362" y="176" width="20" height="142"/>
+      <rect x="406" y="176" width="20" height="142"/>
+      <rect x="450" y="176" width="20" height="142"/>
+      <rect x="494" y="176" width="20" height="142"/>
+      <rect x="538" y="176" width="20" height="142"/>
+      <rect x="582" y="176" width="20" height="142"/>
+      <rect x="626" y="176" width="20" height="142"/>
+      <rect x="670" y="176" width="20" height="142"/>
+      <rect x="714" y="176" width="20" height="142"/>
+      <rect x="758" y="176" width="20" height="142"/>
+      <rect x="802" y="176" width="20" height="142"/>
+      <rect x="846" y="176" width="20" height="142"/>
+    </g>
+  </g>
+  <!-- Forecourt Lawn -->
+  <rect x="0" y="600" width="1280" height="120" fill="#1d3225"/>
+  <!-- Editorial Broadcast Lower Graphic -->
+  <g transform="translate(72, 74)">
+    <rect width="530" height="136" fill="rgba(16, 20, 26, 0.88)" stroke="#c8102e" stroke-width="2.5"/>
+    <rect width="145" height="30" fill="#c8102e"/>
+    <text x="16" y="20" fill="#ffffff" font-family="Public Sans, Arial, sans-serif" font-size="12.5" font-weight="800" letter-spacing="1">SANSAD BHAWAN</text>
+    <text x="24" y="68" fill="#ffffff" font-family="Newsreader, Georgia, serif" font-size="30" font-weight="700">Winter Session • New Delhi</text>
+    <text x="24" y="106" fill="#cbd5e1" font-family="Public Sans, Arial, sans-serif" font-size="16" font-weight="600">Digital Competition &amp; AI Accountability Roadmap Cleared</text>
+  </g>
+</svg>

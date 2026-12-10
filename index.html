@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KHABAR.FYI — No Noise, Just Signal • India &amp; Global News</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,700;0,6..72,800;1,6..72,600&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Public+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- TOP UTILITY BAR (Date, Weather, Markets, Edition Switcher) -->
+  <div class="utility-bar">
+    <div class="container utility-inner">
+      <div class="utility-left">
+        <span class="live-clock" id="istClock">Thu, Dec 10, 2026 | 07:14 PM IST</span>
+        <span class="sep">|</span>
+        <span class="weather-pill" id="weatherTicker">New Delhi 19°C • Clear</span>
+        <span class="sep hide-sm">|</span>
+        <span class="market-mini hide-sm">
+          SENSEX <strong>81,742.60</strong> <span class="up">▲ +0.64%</span>
+          &nbsp;•&nbsp;
+          NIFTY <strong>24,816.15</strong> <span class="up">▲ +0.58%</span>
+        </span>
+      </div>
+      <div class="utility-right">
+        <div class="edition-switch" role="group" aria-label="Language Edition">
+          <button type="button" class="edition-btn active" data-lang="en">English</button>
+          <button type="button" class="edition-btn" data-lang="hi">हिन्दी</button>
+        </div>
+        <button type="button" class="utility-link-btn" id="themeToggleBtn" title="Toggle Dark Mode">☾ Dark</button>
+        <button type="button" class="utility-link-btn" id="openSavedBtn">
+          <span class="bookmark-icon" aria-hidden="true">★</span>
+          <span data-i18n="savedLabel">Saved</span>
+          <span class="saved-count" id="savedCount">0</span>
+        </button>
+        <button type="button" class="utility-link-btn hide-xs" id="epaperBtn" data-i18n="epaperLabel">E-Paper</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MASTHEAD + LIVE TV DESK -->
+  <header class="masthead">
+    <div class="container masthead-inner">
+      <div class="masthead-left">
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open Navigation">
+          <span></span><span></span><span></span>
+        </button>
+        <a href="#top" class="brand-lockup" id="brandHomeLink">
+          <div class="brand-badge">.FYI</div>
+          <div class="brand-text">
+            <span class="brand-name"><span data-i18n="brandName">KHABAR</span><span class="brand-dot">.FYI</span></span>
+            <span class="brand-sub" data-i18n="brandSub">NO NOISE • INDIA + GLOBAL • 24×7</span>
+          </div>
+        </a>
+      </div>
+
+      <div class="masthead-right">
+        <div class="search-box">
+          <input
+            type="search"
+            id="newsSearchInput"
+            placeholder="Search news, states, cricket, stocks..."
+            data-i18n-placeholder="searchPlaceholder"
+            aria-label="Search news"
+          />
+          <button type="button" id="clearSearchBtn" class="search-clear" hidden aria-label="Clear search">×</button>
+        </div>
+
+        <button type="button" class="live-tv-pill" id="openLiveTvBtn">
+          <span class="pulse-dot"></span>
+          <div class="live-tv-copy">
+            <span class="live-tv-tag" data-i18n="liveTvLabel">LIVE TV</span>
+            <span class="live-tv-show" id="liveTvShowTitle">Parliament Winter Session Desk</span>
+          </div>
+          <span class="play-triangle" aria-hidden="true">▶</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- PRIMARY STICKY NAVIGATION BAR -->
+  <nav class="primary-nav" id="primaryNav" aria-label="News Sections">
+    <div class="container nav-inner">
+      <ul class="nav-list" id="navList">
+        <li><a href="#top" class="nav-link active" data-section="all" data-i18n="navHome">Home</a></li>
+        <li><a href="#top-news" class="nav-link" data-section="top" data-i18n="navTop">Top News</a></li>
+        <li><a href="#sec-world" class="nav-link" data-section="world" data-i18n="navWorld">World</a></li>
+        <li><a href="#sec-politics" class="nav-link" data-section="politics" data-i18n="navPolitics">Politics</a></li>
+        <li><a href="#sec-states" class="nav-link" data-section="states" data-i18n="navStates">States</a></li>
+        <li><a href="#sec-sports" class="nav-link" data-section="sports" data-i18n="navSports">Sports</a></li>
+        <li><a href="#sec-business" class="nav-link" data-section="business" data-i18n="navBusiness">Business</a></li>
+        <li><a href="#sec-tech" class="nav-link" data-section="tech" data-i18n="navTech">Tech &amp; Auto</a></li>
+        <li><a href="#sec-entertainment" class="nav-link" data-section="entertainment" data-i18n="navEntertainment">Entertainment</a></li>
+        <li><a href="#sec-opinion" class="nav-link" data-section="opinion" data-i18n="navOpinion">Opinion</a></li>
+      </ul>
+      <div class="nav-right-tag">
+        <button type="button" class="refresh-live-btn" id="refreshLiveBtn" title="Fetch latest India & Global RSS headlines">
+          <span class="pulse-dot"></span>
+          <span id="liveFeedStatusText" data-i18n="liveFeedLoading">LIVE RSS</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- BREAKING NEWS TICKER STRIP -->
+  <div class="breaking-strip" id="top">
+    <div class="container breaking-inner">
+      <div class="breaking-label">
+        <span class="breaking-dot"></span>
+        <span data-i18n="breakingLabel">BREAKING NEWS</span>
+      </div>
+      <div class="breaking-viewport" id="breakingViewport">
+        <button type="button" class="breaking-headline" id="breakingHeadlineBtn"></button>
+      </div>
+      <div class="breaking-controls">
+        <button type="button" id="tickerPrevBtn" aria-label="Previous breaking news">‹</button>
+        <button type="button" id="tickerPauseBtn" aria-label="Pause breaking ticker">❚❚</button>
+        <button type="button" id="tickerNextBtn" aria-label="Next breaking news">›</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GEN-Z TRENDING TOPIC CHIPS -->
+  <div class="trending-chips-bar">
+    <div class="container trending-chips-inner">
+      <span class="chips-label" data-i18n="trendingChipsLabel">ON THE RADAR:</span>
+      <div class="chips-scroll" id="trendingChips">
+        <button type="button" class="topic-chip" data-chip="India">#India</button>
+        <button type="button" class="topic-chip" data-chip="World">#GlobalWire</button>
+        <button type="button" class="topic-chip" data-chip="Cricket">#Cricket</button>
+        <button type="button" class="topic-chip" data-chip="Parliament">#Parliament</button>
+        <button type="button" class="topic-chip" data-chip="Sensex">#Sensex</button>
+        <button type="button" class="topic-chip" data-chip="AI">#AI_Tech</button>
+        <button type="button" class="topic-chip" data-chip="Mumbai">#Mumbai</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SEARCH / FILTER BANNER (SHOWN WHEN SEARCHING OR FILTERING A SINGLE SECTION) -->
+  <div class="filter-banner" id="filterBanner" hidden>
+    <div class="container filter-banner-inner">
+      <span id="filterBannerText">Showing filtered results</span>
+      <button type="button" class="reset-filter-btn" id="resetFilterBtn" data-i18n="resetFilter">Back to All News</button>
+    </div>
+  </div>
+
+  <!-- MAIN EDITORIAL CONTENT -->
+  <main class="container main-shell" id="mainContent">
+    <!-- SEARCH RESULTS CONTAINER (DYNAMICALLY SHOWN DURING SEARCH) -->
+    <section class="search-results-section" id="searchResultsSection" hidden>
+      <div class="section-header">
+        <h2 class="section-title" id="searchResultsTitle">Search Results</h2>
+      </div>
+      <div class="search-results-grid" id="searchResultsGrid"></div>
+    </section>
+
+    <!-- ABOVE-THE-FOLD FRONT PAGE 3-COLUMN DESK -->
+    <section class="frontpage-grid" id="top-news">
+      <!-- LEFT COLUMN: TOP HEADINGS / बड़ी ख़बरें -->
+      <aside class="col-headings" aria-label="Top Headings">
+        <div class="block-header block-header-red">
+          <h2 data-i18n="topHeadingsTitle">TOP HEADINGS</h2>
+          <span class="header-meta" data-i18n="justInLabel">JUST IN</span>
+        </div>
+        <ul class="headings-list" id="topHeadingsList"></ul>
+      </aside>
+
+      <!-- CENTER COLUMN: MAIN LEAD + SUB-LEADS -->
+      <div class="col-lead">
+        <article class="lead-story" id="leadStoryCard"></article>
+
+        <div class="subleads-grid" id="subLeadsGrid"></div>
+      </div>
+
+      <!-- RIGHT COLUMN: LIVE UPDATES + MOST READ + POLL -->
+      <aside class="col-rail" id="live-blog" aria-label="Live Updates and Most Read">
+        <!-- LIVE BLOG TIMELINE -->
+        <div class="rail-box live-rail-box">
+          <div class="block-header block-header-dark">
+            <h2><span class="pulse-dot"></span> <span data-i18n="liveUpdatesTitle">LIVE UPDATES</span></h2>
+            <span class="header-meta" id="liveDeskTag">PARLIAMENT DESK</span>
+          </div>
+          <ul class="live-timeline" id="liveTimelineList"></ul>
+        </div>
+
+        <!-- MOST READ NUMBERED LIST -->
+        <div class="rail-box">
+          <div class="block-header">
+            <h2 data-i18n="mostReadTitle">MOST READ</h2>
+            <span class="header-meta" data-i18n="trendingLabel">TRENDING</span>
+          </div>
+          <ol class="most-read-list" id="mostReadList"></ol>
+        </div>
+
+        <!-- INTERACTIVE READER POLL -->
+        <div class="rail-box poll-box" id="pollBox">
+          <div class="block-header">
+            <h2 data-i18n="pollTitle">JANMAT POLL</h2>
+            <span class="header-meta" data-i18n="yourSayLabel">YOUR SAY</span>
+          </div>
+          <p class="poll-question" id="pollQuestion"></p>
+          <div class="poll-options" id="pollOptions"></div>
+          <p class="poll-footnote" id="pollFootnote"></p>
+        </div>
+      </aside>
+    </section>
+
+    <!-- HORIZONTAL SECTION 1B: WORLD & GLOBAL NEWS -->
+    <section class="news-section" id="sec-world" data-category="world">
+      <div class="section-header">
+        <div class="section-title-group">
+          <span class="section-accent"></span>
+          <h2 class="section-title" data-i18n="secWorldTitle">WORLD &amp; GLOBAL DESK</h2>
+        </div>
+        <span class="section-more" data-i18n="worldDeskLabel">BBC WORLD • GOOGLE NEWS</span>
+      </div>
+      <div class="four-col-grid" id="worldGrid"></div>
+    </section>
+
+    <!-- HORIZONTAL SECTION 1: POLITICS & STATES (WITH STATE FILTER PILLS) -->
+    <section class="news-section" id="sec-politics" data-category="politics">
+      <div class="section-header">
+        <div class="section-title-group">
+          <span class="section-accent"></span>
+          <h2 class="section-title" data-i18n="secPoliticsTitle">POLITICS &amp; NATION</h2>
+        </div>
+        <div class="state-tabs" id="stateTabs" role="tablist" aria-label="State News Filter">
+          <button type="button" class="state-tab active" data-state="all" data-i18n="stateAll">All India</button>
+          <button type="button" class="state-tab" data-state="delhi" data-i18n="stateDelhi">Delhi NCR</button>
+          <button type="button" class="state-tab" data-state="up" data-i18n="stateUP">UP &amp; Bihar</button>
+          <button type="button" class="state-tab" data-state="maharashtra" data-i18n="stateMH">Maharashtra</button>
+          <button type="button" class="state-tab" data-state="south" data-i18n="stateSouth">South India</button>
+        </div>
+      </div>
+      <div class="politics-layout" id="politicsGrid"></div>
+    </section>
+
+    <!-- STATES SPOTLIGHT ANCHOR -->
+    <section class="news-section states-strip-section" id="sec-states" data-category="states">
+      <div class="section-header">
+        <div class="section-title-group">
+          <span class="section-accent"></span>
+          <h2 class="section-title" data-i18n="secStatesTitle">STATES &amp; CITIES BUREAU</h2>
+        </div>
+        <span class="section-more" data-i18n="bureauLabel">REGIONAL DESKS</span>
+      </div>
+      <div class="states-grid" id="statesGrid"></div>
+    </section>
+
+    <!-- HORIZONTAL SECTION 2: SPORTS & CRICKET (WITH LIVE SCORECARD BAR) -->
+    <section class="news-section" id="sec-sports" data-category="sports">
+      <div class="section-header">
+        <div class="section-title-group">
+          <span class="section-accent"></span>
+          <h2 class="section-title" data-i18n="secSportsTitle">SPORTS &amp; CRICKET</h2>
+        </div>
+        <span class="section-more" data-i18n="cricketCenterLabel">MATCH CENTER</span>
+      </div>
+
+      <!-- COMPACT CRICKET SCOREBOARD STRIP -->
+      <div class="scoreboard-strip" id="scoreboardStrip"></div>
+
+      <div class="sports-layout" id="sportsGrid"></div>
+    </section>
+
+    <!-- HORIZONTAL SECTION 3: BUSINESS & MARKETS -->
+    <section class="news-section" id="sec-business" data-category="business">
+      <div class="section-header">
+        <div class="section-title-group">
+          <span class="section-accent"></span>
+          <h2 class="section-title" data-i18n="secBusinessTitle">BUSINESS &amp; MARKETS</h2>
+        </div>
+        <span class="section-more" data-i18n="dalalStreetLabel">DALAL STREET</span>
+      </div>
+
+      <div class="market-cards-strip" id="marketCardsStrip"></div>
+      <div class="four-col-grid" id="businessGrid"></div>
+    </section>
+
+    <!-- SPLIT SECTION 4: TECH & AUTO  +  ENTERTAINMENT -->
+    <section class="dual-sections">
+      <div class="news-section" id="sec-tech" data-category="tech">
+        <div class="section-header">
+          <div class="section-title-group">
+            <span class="section-accent"></span>
+            <h2 class="section-title" data-i18n="secTechTitle">TECH, AI &amp; AUTO</h2>
+          </div>
+        </div>
+        <div class="compact-section-stack" id="techGrid"></div>
+      </div>
+
+      <div class="news-section" id="sec-entertainment" data-category="entertainment">
+        <div class="section-header">
+          <div class="section-title-group">
+            <span class="section-accent"></span>
+            <h2 class="section-title" data-i18n="secEntTitle">ENTERTAINMENT &amp; CINEMA</h2>
+          </div>
+        </div>
+        <div class="compact-section-stack" id="entertainmentGrid"></div>
+      </div>
+    </section>
+
+    <!-- HORIZONTAL SECTION 5: OPINION / EDITORIAL + WEB PHOTO STORIES -->
+    <section class="news-section" id="sec-opinion" data-category="opinion">
+      <div class="section-header">
+        <div class="section-title-group">
+          <span class="section-accent"></span>
+          <h2 class="section-title" data-i18n="secOpinionTitle">OPINION &amp; EDITORIAL</h2>
+        </div>
+        <span class="section-more" data-i18n="viewsLabel">PERSPECTIVES</span>
+      </div>
+      <div class="opinion-grid" id="opinionGrid"></div>
+    </section>
+
+    <!-- PHOTO / VISUAL STORIES STRIP -->
+    <section class="news-section visual-stories-section">
+      <div class="section-header">
+        <div class="section-title-group">
+          <span class="section-accent"></span>
+          <h2 class="section-title" data-i18n="secVisualTitle">IN PICTURES &amp; GROUND REPORTS</h2>
+        </div>
+      </div>
+      <div class="visual-stories-grid" id="visualStoriesGrid"></div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <div class="brand-lockup footer-lockup">
+          <div class="brand-badge">.FYI</div>
+          <div class="brand-text">
+            <span class="brand-name"><span data-i18n="brandName">KHABAR</span><span class="brand-dot">.FYI</span></span>
+            <span class="brand-sub" data-i18n="brandSub">NO NOISE • INDIA + GLOBAL • 24×7</span>
+          </div>
+        </div>
+        <p class="footer-about" data-i18n="footerAbout">
+          Independent, fact-checked national, state, business, and sports journalism from New Delhi, Mumbai, Lucknow, and Bengaluru bureaus.
+        </p>
+      </div>
+      <div class="footer-col">
+        <h3 data-i18n="footerSections">Sections</h3>
+        <ul>
+          <li><a href="#top-news" data-section="top" data-i18n="navTop">Top News</a></li>
+          <li><a href="#sec-politics" data-section="politics" data-i18n="navPolitics">Politics</a></li>
+          <li><a href="#sec-sports" data-section="sports" data-i18n="navSports">Sports</a></li>
+          <li><a href="#sec-business" data-section="business" data-i18n="navBusiness">Business</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3 data-i18n="footerBureaus">Bureaus</h3>
+        <ul>
+          <li>New Delhi • Sansad Marg</li>
+          <li>Mumbai • Nariman Point</li>
+          <li>Lucknow • Hazratganj</li>
+          <li>Bengaluru • MG Road</li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3 data-i18n="footerNewsletter">Morning Brief</h3>
+        <p class="footer-note" data-i18n="footerNewsletterSub">Get 7 AM headlines in your inbox.</p>
+        <form class="newsletter-form" id="newsletterForm">
+          <input type="email" id="newsletterEmail" placeholder="you@example.com" required />
+          <button type="submit" data-i18n="subscribeBtn">Subscribe</button>
+        </form>
+        <p class="newsletter-msg" id="newsletterMsg"></p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="container footer-bottom-inner">
+        <span>© 2026 KHABAR.FYI Digital Newsroom.</span>
+        <span data-i18n="footerStandards">Editorial Standards • Corrections Policy • Privacy</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ARTICLE READER MODAL -->
+  <div class="modal-backdrop" id="articleModal" hidden aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="article-modal-sheet">
+      <div class="article-modal-topbar">
+        <span class="modal-kicker" id="modalCategory">POLITICS</span>
+        <div class="modal-tools">
+          <button type="button" id="fontDownBtn" title="Decrease font size">A-</button>
+          <button type="button" id="fontUpBtn" title="Increase font size">A+</button>
+          <button type="button" id="modalSaveBtn">★ Save</button>
+          <button type="button" id="modalShareBtn">Share</button>
+          <button type="button" class="modal-close-btn" id="closeArticleModal" aria-label="Close article">×</button>
+        </div>
+      </div>
+      <div class="article-modal-body">
+        <h1 class="modal-headline" id="modalHeadline"></h1>
+        <p class="modal-deck" id="modalDeck"></p>
+        <div class="modal-byline-row">
+          <span id="modalByline"></span>
+          <span id="modalTime"></span>
+        </div>
+        <figure class="modal-figure" id="modalFigure">
+          <img id="modalImage" src="" alt="" />
+          <figcaption id="modalCaption"></figcaption>
+        </figure>
+        <div class="modal-prose" id="modalProse"></div>
+        <div class="modal-source-cta" id="modalSourceCta" hidden>
+          <a id="modalExternalLink" href="#" target="_blank" rel="noopener noreferrer" class="source-link-btn">
+            <span data-i18n="readSourceBtn">Read Full Report on Original Source</span> ↗
+          </a>
+        </div>
+        <div class="modal-related">
+          <h3 data-i18n="relatedStoriesTitle">RELATED STORIES</h3>
+          <ul id="modalRelatedList"></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LIVE TV DESK MODAL -->
+  <div class="modal-backdrop" id="liveTvModal" hidden aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="livetv-modal-sheet">
+      <div class="livetv-topbar">
+        <div class="livetv-title-wrap">
+          <span class="pulse-dot"></span>
+          <strong>KHABAR.FYI — LIVE BROADCAST DESK</strong>
+        </div>
+        <button type="button" class="modal-close-btn" id="closeLiveTvModal" aria-label="Close Live TV">×</button>
+      </div>
+      <div class="livetv-content">
+        <div class="livetv-screen">
+          <img id="liveTvPoster" src="assets/lead-parliament.svg" alt="Live Studio Feed" />
+          <div class="livetv-overlay-top">
+            <span class="on-air-badge">● ON AIR</span>
+            <span class="studio-clock" id="studioClock">19:14 IST</span>
+          </div>
+          <div class="livetv-lower-third">
+            <div class="lower-third-tag" id="liveChannelTag">KHABAR.FYI NATIONAL</div>
+            <div class="lower-third-headline" id="liveLowerThird">Winter Session: Parliamentary panel submits roadmap on Digital Competition &amp; AI Governance</div>
+            <div class="eq-bars" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="livetv-sidebar">
+          <div class="channel-switcher">
+            <button type="button" class="channel-btn active" data-channel="national">National Desk</button>
+            <button type="button" class="channel-btn" data-channel="markets">Business Live</button>
+            <button type="button" class="channel-btn" data-channel="sports">Cricket Centre</button>
+          </div>
+          <h4 class="rundown-heading">LIVE BULLETIN RUNDOWN</h4>
+          <ul class="rundown-list" id="liveRundownList"></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SAVED STORIES DRAWER -->
+  <div class="drawer-backdrop" id="savedDrawer" hidden aria-hidden="true">
+    <div class="saved-drawer-panel">
+      <div class="drawer-header">
+        <h3 data-i18n="savedDrawerTitle">Saved Reading List</h3>
+        <button type="button" class="modal-close-btn" id="closeSavedDrawer" aria-label="Close saved drawer">×</button>
+      </div>
+      <div class="drawer-body" id="savedDrawerList"></div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div class="toast-msg" id="toastMsg" role="status" aria-live="polite" hidden></div>
+
+  <script src="news-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

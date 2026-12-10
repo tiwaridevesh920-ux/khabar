@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" role="img" aria-label="Adelaide Test Match Center Graphic">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0b1524"/>
+      <stop offset="55%" stop-color="#132945"/>
+      <stop offset="100%" stop-color="#1a3b2c"/>
+    </linearGradient>
+    <radialGradient id="flood" cx="50%" cy="20%" r="60%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1280" height="720" fill="url(#sky)"/>
+  <rect width="1280" height="720" fill="url(#flood)"/>
+  <!-- Stadium Bowl -->
+  <ellipse cx="640" cy="495" rx="560" ry="155" fill="#174d2e" stroke="#2d7a4c" stroke-width="4"/>
+  <ellipse cx="640" cy="500" rx="430" ry="108" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="2" stroke-dasharray="10 8"/>
+  <!-- Pitch -->
+  <polygon points="602,420 678,420 710,585 570,585" fill="#c7ad82"/>
+  <line x1="594" y1="445" x2="686" y2="445" stroke="#ffffff" stroke-width="2.5"/>
+  <line x1="582" y1="552" x2="698" y2="552" stroke="#ffffff" stroke-width="3"/>
+  <!-- Floodlight Towers -->
+  <g stroke="#94a3b8" stroke-width="5">
+    <line x1="180" y1="360" x2="210" y2="120"/>
+    <line x1="1100" y1="360" x2="1070" y2="120"/>
+  </g>
+  <rect x="172" y="96" width="76" height="30" rx="3" fill="#e2e8f0"/>
+  <rect x="1032" y="96" width="76" height="30" rx="3" fill="#e2e8f0"/>
+  <!-- Broadcast Wagon Wheel & Scoreboard Overlay -->
+  <g transform="translate(88, 90)">
+    <rect width="460" height="210" fill="rgba(10,16,26,0.88)" stroke="#c8102e" stroke-width="3"/>
+    <rect width="460" height="36" fill="#c8102e"/>
+    <text x="18" y="24" fill="#ffffff" font-family="Public Sans, Arial, sans-serif" font-size="16" font-weight="800" letter-spacing="1">MATCH CENTRE • ADELAIDE DAY 2</text>
+    <text x="20" y="84" fill="#ffffff" font-family="Public Sans, Arial, sans-serif" font-size="34" font-weight="800">IND  312 / 6</text>
+    <text x="20" y="116" fill="#94a3b8" font-family="Public Sans, Arial, sans-serif" font-size="18" font-weight="600">AUS  298 ALL OUT  •  LEAD BY 14</text>
+    <line x1="20" y1="138" x2="440" y2="138" stroke="#2c3a4f" stroke-width="1.5"/>
+    <text x="20" y="168" fill="#fde047" font-family="Public Sans, Arial, sans-serif" font-size="16" font-weight="700">PANT 78* (112)   |   JADEJA 54* (89)</text>
+    <text x="20" y="193" fill="#cbd5e1" font-family="Public Sans, Arial, sans-serif" font-size="13" font-weight="600">PARTNERSHIP: 118* RUNS OFF 184 BALLS (PINK BALL)</text>
+  </g>
+  <!-- Editorial Run Trajectory Arcs -->
+  <path d="M 640 540 Q 820 350 1010 470" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-dasharray="7 5"/>
+  <path d="M 640 540 Q 430 330 275 465" fill="none" stroke="#facc15" stroke-width="3.5" stroke-dasharray="7 5"/>
+  <circle cx="640" cy="540" r="6" fill="#ffffff"/>
+</svg>
