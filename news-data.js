@@ -5,7 +5,8 @@
 window.JANMAT_DATA = {
   ui: {
     en: {
-      brandName: "KHABAR",
+      brandName: "GENZ",
+      brandSuffix: "ADDA",
       brandSub: "NO NOISE • INDIA + GLOBAL • 24×7",
       trendingChipsLabel: "ON THE RADAR:",
       savedLabel: "Saved",
@@ -73,7 +74,8 @@ window.JANMAT_DATA = {
       epaperToast: "Print Edition PDF for New Delhi & Lucknow is ready in Morning Brief."
     },
     hi: {
-      brandName: "ख़बर",
+      brandName: "जेन-ज़ी",
+      brandSuffix: "अड्डा",
       brandSub: "बिना शोर, सीधी बात • भारत + विश्व",
       trendingChipsLabel: "अभी ट्रेंडिंग:",
       savedLabel: "सहेजे गए",
@@ -238,7 +240,7 @@ window.JANMAT_DATA = {
 
   liveChannels: {
     national: {
-      tag: "JANMAT NATIONAL",
+      tag: "GENZ ADDA NATIONAL",
       poster: "assets/lead-parliament.svg",
       headline: {
         en: "Winter Session: Parliamentary panel submits roadmap on Digital Competition & AI Governance",
@@ -251,7 +253,7 @@ window.JANMAT_DATA = {
       ]
     },
     markets: {
-      tag: "JANMAT BUSINESS LIVE",
+      tag: "GENZ ADDA BUSINESS LIVE",
       poster: "assets/markets-mumbai.svg",
       headline: {
         en: "Closing Bell: Banking & Auto rally lifts Sensex past 81,700; FII inflows turn net positive",
@@ -264,7 +266,7 @@ window.JANMAT_DATA = {
       ]
     },
     sports: {
-      tag: "JANMAT CRICKET CENTRE",
+      tag: "GENZ ADDA CRICKET CENTRE",
       poster: "assets/cricket-stadium.svg",
       headline: {
         en: "Adelaide Test Day 2 Analysis: How Pant & Jadeja blunted the second new ball under lights",
@@ -1124,7 +1126,7 @@ window.JANMAT_DATA = {
       kicker: { en: "EDITORIAL", hi: "संपादकीय" },
       time: { en: "Today", hi: "आज" },
       image: "assets/lead-parliament.svg",
-      byline: "JANMAT Editorial Board",
+      byline: "GenZ Adda Editorial Board",
       dateline: "OPINION",
       title: {
         en: "Regulate Big Tech Without Stifling India's Garage Startups",
